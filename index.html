@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Loopkleding</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Loopkleding">
 <meta name="theme-color" content="#ffffff">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +26,6 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute)
 section{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
 a{color:inherit}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}.grid>div{min-width:0}
-@media(min-width:800px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 button,input{font:inherit;color:inherit}
 button{background:transparent;border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;cursor:pointer;min-height:44px;font-weight:600}
 button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -81,6 +82,22 @@ header{padding-top:10px}
 #looks .heads button{width:100%;max-width:92px;height:auto;aspect-ratio:1;justify-self:center}
 #preview{margin:10px auto;max-width:140px;background:linear-gradient(#f3f6f8,#dfe6ec);border-radius:18px;padding:6px}
 #preview svg{width:100%;height:auto;display:block}
+button,#dial,li{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#dial{touch-action:none}
+body{-webkit-text-size-adjust:100%;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+/* iPad: staand en liggend (vanaf iPad mini, 744 px) */
+@media(min-width:744px){
+  main{max-width:1180px}
+  h1{font-size:34px}
+  .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:0 16px}
+  .look li b{font-size:16px}
+  .look li{padding:9px 12px}
+  #avatar svg{max-height:min(620px,62vh)}
+  #tabProfile{columns:2;column-gap:16px}
+  #tabProfile section{break-inside:avoid;display:inline-block;width:100%}
+  #preview{max-width:180px}
+}
+@media(min-width:744px) and (min-height:900px){#advice{position:sticky;top:12px}}
 </style>
 </head>
 <body>
