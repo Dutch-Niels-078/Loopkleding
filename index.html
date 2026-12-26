@@ -79,6 +79,8 @@ header{padding-top:10px}
 .sub{font-size:13px;color:var(--mute);margin-top:8px}
 #looks .heads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0}
 #looks .heads button{width:100%;max-width:92px;height:auto;aspect-ratio:1;justify-self:center}
+#preview{margin:10px auto;max-width:140px;background:linear-gradient(#f3f6f8,#dfe6ec);border-radius:18px;padding:6px}
+#preview svg{width:100%;height:auto;display:block}
 </style>
 </head>
 <body>
@@ -115,6 +117,7 @@ header{padding-top:10px}
 <div id="tabProfile" hidden>
 <section><h2>Ik ben</h2><div class="row" id="types"></div><small id="bonusTxt"></small></section>
 <section><h2>Avatar</h2><div class="row" id="sex"></div>
+<div id="preview"></div>
 <div id="looks"></div>
 <p><small>Huidskleur</small></p><div class="heads" id="skins"></div><p><small>Haarkleur</small></p><div class="heads" id="hairs"></div></section>
 <section><h2>Gemiddeld tempo</h2><div><span class="big" id="paceTxt"></span></div><input type="range" id="pace" min="210" max="540" step="5" aria-label="Tempo per kilometer"></section>
@@ -317,7 +320,9 @@ function avatar(k,mood){
   if(find(/^Muts/))hat=P("#4d596b","M72 45C68 2 132 2 128 45Z")+P("#3d4757","M71 35Q100 27 129 35L129 46Q100 39 71 46Z")+line("M80 37v6M90 34v7M100 33v7M110 34v7M120 37v6","#fff2",2);
   else if(find(/Hoofdband/))hat=P("#66758a","M73 34Q100 25 127 34L127 44Q100 36 73 44Z");
   if(find(/^Pet/))hat+=find(/^Muts/)?P("#20252e","M76 43Q100 33 124 43Q100 50 76 43Z"):P("#323b4a","M73 40C70 6 130 6 127 40Z")+P("#222935","M74 37Q100 28 126 37Q128 47 100 47T74 37Z");
-  o+=D(h.front)+D(hat);
+  const tuft=(a,r)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hr}"/>`).join("");
+  const under=!find(/^Muts/)?"":look==="m1"?tuft([[78,47],[87,45],[96,46],[105,45],[114,46],[123,48]],6):look==="v2"?"":look==="v3"?tuft([[70,52],[130,52],[80,46],[120,46]],8):look==="m0"||look==="m2"||look==="m3"?"":tuft([[76,49],[86,46]],6);
+  o+=D(h.front)+D(hat)+D(under);
   const fx={cold:'<path d="M122 76q10-8 16 0q12-1 9 8q-9 7-18 2q-11 1-7-10z" fill="#fff" opacity=".85"/>',
     hot:'<path d="M134 34q8 11 0 15q-8-4 0-15z" fill="#5cc3f0"/>',
     rain:'<path d="M30 50l-5 14M58 18l-5 14M168 40l-5 14M178 130l-5 14M24 170l-5 14M160 270l-5 14M38 310l-5 14" stroke="#4d8fd1" stroke-width="3" stroke-linecap="round"/><ellipse cx="128" cy="420" rx="42" ry="6" fill="#7fb6e8" opacity=".5"/>',ok:""}[mood];
@@ -359,6 +364,9 @@ function skyNow(){
 }
 function paint(){const k=skyNow();document.documentElement.dataset.sky=k;$("skyTxt").textContent=SKY[k][1];document.querySelector("meta[name=theme-color]").content=SKY[k][2]}
 setInterval(paint,60000);
+let lastLook=[[],"ok"];
+// eigen id's: een verborgen tweede SVG mag het filter van de eerste niet breken
+function drawPreview(){$("preview").innerHTML=avatar(...lastLook).replaceAll('id="clay"','id="clay2"').replaceAll("url(#clay)","url(#clay2)").replaceAll('id="floor"','id="floor2"').replaceAll("url(#floor)","url(#floor2)")}
 function render(){
   if(DEMO)chips("scen",Object.entries(SCEN).map(([k,x])=>[k,x[0]]),v=>v===scen,v=>{scen=v;data=demoData()});
   chips("theme",[["auto","Automatisch"],...Object.entries(SKY).map(([k,x])=>[k,x[0]])],v=>v===S.theme,v=>{S.theme=v});
@@ -379,7 +387,7 @@ function render(){
   $("pace").value=S.pace;$("paceTxt").textContent=clockTxt(S.pace)+" min/km";
   $("def").value=S.def;$("defTxt").textContent=nl(S.def)+" km";
   $("homeTxt").textContent=S.home?S.home.name:"Geen: de app volgt je GPS.";
-  if(!data)return;
+  if(!data){drawPreview();return}
   const now=Date.now()/1000,times=data[0].hourly.time;
   let first=times.findIndex(t=>t+3600>now);if(first<0)return fetchWeather();
   const from=now+startH*3600,to=from+mins()*60;
@@ -401,6 +409,8 @@ function render(){
   $("kit").replaceChildren(...k.map(([c,n,why])=>{const li=document.createElement("li");li.innerHTML=`<span class="k">${c}</span><b>${n}</b><p>${why}</p>`;li.tabIndex=0;li.onclick=()=>li.classList.toggle("open");li.onkeydown=e=>{if(e.key==="Enter")li.click()};return li}));
   const tz=data[0].timezone;
   const mood=w.mm>=.2?"rain":d<10?"cold":d>=25?"hot":"ok";
+  lastLook=[k,mood];
+  drawPreview();
   $("avatar").innerHTML=`<p class="quip">${QUIPS[mood][new Date().getDate()%2]}</p>`+avatar(k,mood);
   $("hours").replaceChildren(...all.map(h=>{const el=document.createElement("div");if(run.some(r=>r.time===h.time))el.className="run";
     const clock=new Date(h.time*1000).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:tz});
@@ -419,7 +429,7 @@ const turn=e=>{const r=dial.getBoundingClientRect();const a=Math.atan2(e.clientX
 dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);turn(e)};
 dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))turn(e)};
 dial.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();setLevel(S.level+d)}};
-function tab(n){["Run","Profile"].forEach(t=>$("tab"+t).hidden=t!==n);document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));scrollTo(0,0)}
+function tab(n){["Run","Profile"].forEach(t=>$("tab"+t).hidden=t!==n);document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));render();scrollTo(0,0)}
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 $("backup").onclick=async()=>{
   const url=location.href.split("#")[0]+"#p="+encodeURIComponent(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]]))));
