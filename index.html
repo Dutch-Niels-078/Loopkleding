@@ -57,6 +57,17 @@ nav button{flex:1;border:0}
 [data-sky=sun] section,[data-sky=sun] li,[data-sky=sun] button,[data-sky=sun] nav{border:2px solid #000}
 [data-sky=sun] body{font-weight:600}
 [hidden]{display:none!important}
+.look{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+#avatar svg{width:100%;height:auto;max-height:520px;display:block}
+.look ol{grid-template-columns:minmax(0,1fr)}
+.look li{cursor:pointer;padding:7px 10px}
+.look li b{font-size:14px;margin:0}
+.look li p{display:none;margin-top:4px}
+.look li.open p{display:block}
+.heads{display:flex;gap:6px;flex-wrap:wrap}
+.heads button{padding:2px;width:58px;height:58px;border-radius:50%}
+.heads button.on{background:transparent;border:4px solid var(--acc)}
+.heads svg{width:100%;height:100%;display:block}
 </style>
 </head>
 <body>
@@ -71,7 +82,7 @@ nav button{flex:1;border:0}
 </section>
 <div class="grid">
 <div id="advice" hidden>
-<section><h2>Trek dit aan</h2><p id="calc"></p><div id="warns"></div><ol id="kit"></ol></section>
+<section><h2>Trek dit aan</h2><p id="calc"></p><div id="warns"></div><div class="look"><div id="avatar"></div><ol id="kit"></ol></div><p><small>Tik op een kledingstuk voor de uitleg.</small></p></section>
 </div>
 <div>
 <section><h2>Afstand</h2><div><span class="big" id="kmTxt"></span> <span id="minTxt"></span></div>
@@ -90,7 +101,8 @@ nav button{flex:1;border:0}
 </div>
 <div id="tabProfile" hidden>
 <section><h2>Ik ben</h2><div class="row" id="types"></div><small id="bonusTxt"></small></section>
-<section><h2>Geslacht</h2><div class="row" id="sex"></div></section>
+<section><h2>Avatar</h2><div class="row" id="sex"></div>
+<p><small>Huidskleur</small></p><div class="heads" id="skins"></div><p><small>Haarkleur</small></p><div class="heads" id="hairs"></div></section>
 <section><h2>Gemiddeld tempo</h2><div><span class="big" id="paceTxt"></span></div><input type="range" id="pace" min="210" max="540" step="5" aria-label="Tempo per kilometer"></section>
 <section><h2>Standaard afstand</h2><div><span class="big" id="defTxt"></span></div><input type="range" id="def" min="2" max="35" step="0.5" aria-label="Standaard afstand"></section>
 <section><h2>Standaard locatie</h2><p id="homeTxt"></p>
@@ -111,13 +123,13 @@ const TYPES={koud:["Koukleum",5.5],gem:["Doorsnee",8],warm:["Snel te warm",11]};
 const STARTS=[["Nu",0],["Over 1 u",1],["Over 3 u",3],["Over 12 u",12]];
 const LEVELS=[["Herstel",-1.5,1.12],["Duurloop",0,1],["Tempo",1.5,.9],["Interval",3,.85]];
 const ITEMS=["Thermoshirt","Singlet","Windjack","Regenjack","Muts","Hoofdband","Pet","Handschoenen","Buff"];
-const KEYS=["type","def","pace","sex","legs","hands","off","home","adj","theme"];
+const KEYS=["skin","hair","type","def","pace","sex","legs","hands","off","home","adj","theme"];
 // Eerst de lokale opslag; is die leeg (gewist), dan de herstellink
 const load=()=>{
   try{const x=JSON.parse(localStorage.getItem("loopkleding"));if(x)return x}catch(e){}
   try{const x=JSON.parse(decodeURIComponent(location.hash.split("#p=")[1]));return Object.fromEntries(KEYS.filter(k=>k in x).map(k=>[k,x[k]]))}catch(e){return{}}
 };
-const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"man",legs:"auto",hands:"normaal",off:[],home:null,adj:{},loc:null},load());
+const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"man",skin:1,hair:1,legs:"auto",hands:"normaal",off:[],home:null,adj:{},loc:null},load());
 S.km=S.def;S.level=1;if(S.home)S.loc=S.home;
 const save=()=>{try{localStorage.setItem("loopkleding",JSON.stringify(S))}catch(e){}};
 let startH=0,data=null,req=0;
@@ -206,6 +218,49 @@ function kit(w){
   return{d,k,heat};
 }
 
+const SKINS=[["Licht","#f6d3bc"],["Licht getint","#e8b48f"],["Getint","#c98e63"],["Bruin","#8d5a3b"],["Donker","#5a3825"]];
+const HAIRS=[["Blond","#e3bd5b"],["Bruin","#6b4226"],["Zwart","#1c1a1a"],["Rood","#b4502a"],["Grijs","#a7a9ac"]];
+// Hoofd rond (100,50); kapsel volgt de keuze man, vrouw of neutraal
+function head(sex,sk,hr){
+  const h=`fill="${hr}" stroke="var(--ink)" stroke-width="1.5"`;
+  const back=sex==="vrouw"?`<path d="M72 46Q70 14 100 16Q132 14 128 50Q150 62 140 104Q128 92 128 72L72 72Q64 60 72 46Z" ${h}/>`:
+    sex==="neutraal"?`<path d="M68 48Q66 14 100 16Q134 14 132 48L134 80Q122 86 114 74L86 74Q78 86 66 80Z" ${h}/>`:"";
+  const front=sex==="man"?`<path d="M73 46Q70 17 102 19Q130 19 127 46Q120 32 104 34Q86 40 73 46Z" ${h}/>`:`<path d="M73 48Q70 18 100 19Q130 18 127 48Q116 30 100 32Q92 44 73 48Z" ${h}/>`;
+  return{back,front:`<circle cx="100" cy="50" r="27" fill="${sk}" stroke="var(--ink)" stroke-width="1.5"/>${front}<circle cx="90" cy="52" r="2.6" fill="#1c1a1a"/><circle cx="110" cy="52" r="2.6" fill="#1c1a1a"/><path d="M91 63Q100 70 109 63" fill="none" stroke="#1c1a1a" stroke-width="2" stroke-linecap="round"/>`};
+}
+function avatar(k,dark){
+  const names=k.map(x=>x[1]),find=re=>names.find(n=>re.test(n));
+  const sk=(SKINS[S.skin]||SKINS[1])[1],hr=(HAIRS[S.hair]||HAIRS[1])[1];
+  const limb=(x1,y1,x2,y2,w,c,from,to)=>{const p=f=>[x1+(x2-x1)*f,y1+(y2-y1)*f],[a,b]=p(from),[d,e]=p(to),l=`x1="${a}" y1="${b}" x2="${d}" y2="${e}" stroke-linecap="round"`;
+    return`<line ${l} stroke="var(--ink)" stroke-width="${w+3}"/><line ${l} stroke="${c}" stroke-width="${w}"/>`};
+  const arms=(c,to,w)=>limb(74,102,42,232,w,c,0,to)+limb(126,102,158,232,w,c,0,to);
+  const legs=(c,from,to,w)=>limb(88,212,78,398,w,c,from,to)+limb(112,212,122,398,w,c,from,to);
+  const fill=c=>`fill="${c}" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"`;
+  const top=find(/Regenjack/)?["#1668c7",.92,true]:find(/Windjack/)?["#f2c200",.92,true]:find(/Hardlooptrui/)?["#e2622b",.92]:find(/Shirt met lange/)?["#0f9d8a",.92]:find(/korte mouw/)?["#d6336c",.3]:find(/Singlet/)?["#d6336c",0]:["#64748b",.92];
+  const pants=find(/Korte broek/)?["#343a5c",.3]:find(/Driekwart/)?["#343a5c",.68]:find(/Thermotight/)?["#241f4d",.93]:["#343a5c",.93];
+  const h=head(S.sex,sk,hr),singlet=!top[1];
+  let o=h.back+legs(sk,0,1,23)+legs("#f4f4f4",.86,1,23)+legs(pants[0],0,pants[1],25)
+   +`<path d="M74 196H126L130 232L104 236L100 222L96 236L70 232Z" ${fill(pants[0])}/>`
+   +`<ellipse cx="72" cy="412" rx="20" ry="10" ${fill("#e8482c")}/><ellipse cx="128" cy="412" rx="20" ry="10" ${fill("#e8482c")}/>`
+   +`<rect x="91" y="68" width="18" height="24" ${fill(sk)}/>`+arms(sk,1,16);
+  if(!singlet)o+=arms(top[0],top[1],19);
+  o+=singlet?`<path d="M82 88Q100 112 118 88L126 92Q120 116 130 130L126 204H74L70 130Q80 116 74 92Z" ${fill(top[0])}/>`
+    :`<path d="M84 86Q100 ${top[2]?86:100} 116 86L136 100L126 128L126 204H74L74 128L64 100Z" ${fill(top[0])}/>`;
+  if(top[2])o+=`<path d="M100 88V204" stroke="var(--ink)" stroke-width="2"/>`;
+  if(find(/Lampje/))o+=`<path d="M75 176H125" stroke="#d9ff3f" stroke-width="7"/><circle cx="114" cy="126" r="7" ${fill("#fff7a8")}/>`;
+  if(find(/Buff/))o+=`<path d="M84 72Q100 84 116 72L118 92Q100 100 82 92Z" ${fill("#7c3aed")}/>`;
+  const hand=find(/Warme handschoenen/)?["#b91c1c",13]:find(/Dunne handschoenen/)?["#334155",10]:[sk,9];
+  o+=`<circle cx="42" cy="236" r="${hand[1]}" ${fill(hand[0])}/><circle cx="158" cy="236" r="${hand[1]}" ${fill(hand[0])}/>`+h.front;
+  if(find(/^Muts/))o+=`<path d="M71 42Q72 8 100 10Q128 8 129 42Z" ${fill("#b91c1c")}/><rect x="70" y="34" width="60" height="10" rx="4" ${fill("#7f1d1d")}/><circle cx="100" cy="10" r="7" ${fill("#f4f4f4")}/>`;
+  if(find(/Hoofdband/))o+=`<rect x="71" y="31" width="58" height="11" rx="5" ${fill("#7c3aed")}/>`;
+  if(find(/^Pet/))o+=find(/^Muts/)?`<path d="M80 42Q100 34 120 42Q100 48 80 42Z" ${fill("#111827")}/>`:`<path d="M73 38Q74 15 100 15Q126 15 127 38Z" ${fill("#111827")}/><path d="M76 37Q100 30 124 37Q100 46 76 37Z" ${fill("#374151")}/>`;
+  return`<svg viewBox="20 0 160 428" role="img" aria-label="Avatar met: ${names.join(", ")}">${o}</svg>`;
+}
+function heads(id,list,key,pick){
+  $(id).replaceChildren(...list.map(([label,c],i)=>{const h=head(S.sex,key==="skin"?c:SKINS[S.skin][1],key==="hair"?c:HAIRS[S.hair][1]),b=document.createElement("button");
+    b.type="button";b.className=S[key]===i?"on":"";b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",S[key]===i);b.title=label;
+    b.innerHTML=`<svg viewBox="62 8 76 90">${h.back}${h.front}</svg>`;b.onclick=()=>{pick(i);save();render()};return b}));
+}
 function chips(id,opts,cur,pick){
   $(id).replaceChildren(...opts.map(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;const on=cur(v);b.className=on?"on":"";b.setAttribute("aria-pressed",on);b.onclick=()=>{pick(v);save();render()};return b}));
 }
@@ -233,7 +288,8 @@ function render(){
   chips("levels",LEVELS.map((x,i)=>[i,x[0]]),v=>v===S.level,v=>setLevel(v));
   chips("start",STARTS.map(([l,h])=>[h,l]),v=>v===startH,v=>{startH=v});
   chips("types",Object.entries(TYPES).map(([k,x])=>[k,x[0]]),v=>v===S.type,v=>{S.type=v});
-  chips("sex",[["man","Man"],["vrouw","Vrouw"]],v=>v===S.sex,v=>{S.sex=v});
+  chips("sex",[["man","Man"],["vrouw","Vrouw"],["neutraal","Neutraal"]],v=>v===S.sex,v=>{S.sex=v});
+  heads("skins",SKINS,"skin",i=>{S.skin=i});heads("hairs",HAIRS,"hair",i=>{S.hair=i});
   chips("legs",[["kort","Liever kort"],["auto","Automatisch"],["lang","Liever lang"]],v=>v===S.legs,v=>{S.legs=v});
   chips("hands",[["normaal","Normaal"],["koud","Snel koude handen"]],v=>v===S.hands,v=>{S.hands=v});
   chips("own",ITEMS.map(x=>[x,x]),v=>!S.off.includes(v),v=>{S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]});
@@ -260,8 +316,9 @@ function render(){
   if(w.g>=60)warns.push("Windstoten tot "+Math.round(w.g)+" km/u: mijd bomen en dijken.");
   if(w.tmax-w.t>=5)warns.push("Het wordt onderweg warmer: kies een laag die je kunt uittrekken.");
   $("warns").replaceChildren(...warns.map(t=>Object.assign(document.createElement("p"),{className:"warn",textContent:t})));
-  $("kit").replaceChildren(...k.map(([c,n,why])=>{const li=document.createElement("li");li.innerHTML=`<span class="k">${c}</span><div><b>${n}</b>${why}</div>`;return li}));
+  $("kit").replaceChildren(...k.map(([c,n,why])=>{const li=document.createElement("li");li.innerHTML=`<span class="k">${c}</span><b>${n}</b><p>${why}</p>`;li.tabIndex=0;li.onclick=()=>li.classList.toggle("open");li.onkeydown=e=>{if(e.key==="Enter")li.click()};return li}));
   const tz=data[0].timezone;
+  $("avatar").innerHTML=avatar(k);
   $("hours").replaceChildren(...all.map(h=>{const el=document.createElement("div");if(run.some(r=>r.time===h.time))el.className="run";
     const clock=new Date(h.time*1000).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:tz});
     el.innerHTML=`${clock}<strong>${deg(h.feel)}</strong>${h.mm>=.2?nl(h.mm)+" mm":"droog"}<br>${Math.round(h.v)} km/u`;return el}));
