@@ -64,6 +64,7 @@ nav button{flex:1;border:0}
 <header><h1>Loopkleding</h1><p id="skyTxt"></p></header>
 <div id="tabRun">
 <p id="status" role="status"></p>
+<section id="demo" hidden><h2>Testmodus: voorbeeldweer, niet echt</h2><div class="chips" id="scen"></div></section>
 <section id="setup"><h2>Waar loop je?</h2>
 <div class="row"><button id="gps">Gebruik mijn locatie</button></div>
 <form class="row search" style="margin-top:6px"><input type="search" placeholder="Of typ een plaats" aria-label="Plaats"><button style="flex:0 0 auto">Zoek</button></form>
@@ -120,6 +121,16 @@ const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"
 S.km=S.def;S.level=1;if(S.home)S.loc=S.home;
 const save=()=>{try{localStorage.setItem("loopkleding",JSON.stringify(S))}catch(e){}};
 let startH=0,data=null,req=0;
+// Binnen Claude kan geen weer worden opgehaald: test met voorbeeldweer in Rotterdam
+const DEMO=/claude|anthropic/.test(location.hostname);
+const SCEN={winter:["Winter",-2,22,0,20],guur:["Regen en wind",6,32,2.5,100],mild:["Mild",12,14,0,70],zomer:["Zomer",26,9,0,10]};
+let scen="winter";
+function demoData(){
+  const [,t,v,mm,cl]=SCEN[scen],base=Math.floor(Date.now()/36e5)*3600,n=[...Array(72).keys()];
+  const all=x=>n.map(()=>x);
+  return[{timezone:"Europe/Amsterdam",hourly:{time:n.map(i=>base+i*3600),temperature_2m:all(t),wind_speed_10m:all(v),wind_gusts_10m:all(v*1.6),precipitation:all(mm),precipitation_probability:all(mm?90:10),weather_code:all(mm?63:2),cloud_cover:all(cl),
+    is_day:n.map(i=>{const u=+new Date((base+i*3600)*1000).toLocaleString("en-GB",{hour:"2-digit",hourCycle:"h23",timeZone:"Europe/Amsterdam"});return u>=9&&u<17?1:0})}}];
+}
 const nl=n=>(Math.round(n*10)/10).toString().replace(".",",");
 const deg=n=>Math.round(n)+"°";
 const bonus=()=>TYPES[S.type][1]+(S.adj[S.type]||0);
@@ -140,6 +151,7 @@ function points(){
 }
 async function fetchWeather(){
   if(!S.loc)return;
+  if(DEMO){data=demoData();$("status").textContent="Locatie: Rotterdam (test)";render();return}
   const mine=++req,p=points();
   $("status").textContent="Weer ophalen…";
   const url="https://api.open-meteo.com/v1/forecast?latitude="+p.map(x=>x[0].toFixed(4))+"&longitude="+p.map(x=>x[1].toFixed(4))+
@@ -211,6 +223,7 @@ function skyNow(){
 function paint(){const k=skyNow();document.documentElement.dataset.sky=k;$("skyTxt").textContent=SKY[k][1];document.querySelector("meta[name=theme-color]").content=SKY[k][2]}
 setInterval(paint,60000);
 function render(){
+  if(DEMO)chips("scen",Object.entries(SCEN).map(([k,x])=>[k,x[0]]),v=>v===scen,v=>{scen=v;data=demoData()});
   chips("theme",[["auto","Automatisch"],...Object.entries(SKY).map(([k,x])=>[k,x[0]])],v=>v===S.theme,v=>{S.theme=v});
   paint();
   $("km").value=S.km;$("kmTxt").textContent=nl(S.km)+" km";
@@ -308,7 +321,7 @@ document.querySelectorAll(".search").forEach(f=>f.onsubmit=async e=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchWeather()});
 save();tab("Run");render();
 navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
-if(S.home)fetchWeather();else locate();
+if(DEMO){$("demo").hidden=false;S.loc={lat:51.9225,lon:4.4792,name:"Rotterdam"};fetchWeather()}else if(S.home)fetchWeather();else locate();
 </script>
 </body>
 </html>
