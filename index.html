@@ -76,6 +76,9 @@ nav button{flex:1;border:0}
 @media(prefers-reduced-motion:reduce){.bob{animation:none}}
 #calc{margin-top:10px}
 header{padding-top:10px}
+.sub{font-size:13px;color:var(--mute);margin-top:8px}
+#looks .heads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0}
+#looks .heads button{width:100%;max-width:92px;height:auto;aspect-ratio:1;justify-self:center}
 </style>
 </head>
 <body>
@@ -112,6 +115,7 @@ header{padding-top:10px}
 <div id="tabProfile" hidden>
 <section><h2>Ik ben</h2><div class="row" id="types"></div><small id="bonusTxt"></small></section>
 <section><h2>Avatar</h2><div class="row" id="sex"></div>
+<div id="looks"></div>
 <p><small>Huidskleur</small></p><div class="heads" id="skins"></div><p><small>Haarkleur</small></p><div class="heads" id="hairs"></div></section>
 <section><h2>Gemiddeld tempo</h2><div><span class="big" id="paceTxt"></span></div><input type="range" id="pace" min="210" max="540" step="5" aria-label="Tempo per kilometer"></section>
 <section><h2>Standaard afstand</h2><div><span class="big" id="defTxt"></span></div><input type="range" id="def" min="2" max="35" step="0.5" aria-label="Standaard afstand"></section>
@@ -133,13 +137,13 @@ const TYPES={koud:["Koukleum",5.5],gem:["Doorsnee",8],warm:["Snel te warm",11]};
 const STARTS=[["Nu",0],["Over 1 u",1],["Over 3 u",3],["Over 12 u",12]];
 const LEVELS=[["Herstel",-1.5,1.12],["Duurloop",0,1],["Tempo",1.5,.9],["Interval",3,.85]];
 const ITEMS=["Thermoshirt","Singlet","Windjack","Regenjack","Muts","Hoofdband","Pet","Handschoenen","Buff"];
-const KEYS=["skin","hair","type","def","pace","sex","legs","hands","off","home","adj","theme"];
+const KEYS=["look","skin","hair","type","def","pace","sex","legs","hands","off","home","adj","theme"];
 // Eerst de lokale opslag; is die leeg (gewist), dan de herstellink
 const load=()=>{
   try{const x=JSON.parse(localStorage.getItem("loopkleding"));if(x)return x}catch(e){}
   try{const x=JSON.parse(decodeURIComponent(location.hash.split("#p=")[1]));return Object.fromEntries(KEYS.filter(k=>k in x).map(k=>[k,x[k]]))}catch(e){return{}}
 };
-const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"man",skin:1,hair:1,legs:"auto",hands:"normaal",off:[],home:null,adj:{},loc:null},load());
+const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"man",look:"m0",skin:1,hair:1,legs:"auto",hands:"normaal",off:[],home:null,adj:{},loc:null},load());
 S.km=S.def;S.level=1;if(S.home)S.loc=S.home;
 const save=()=>{try{localStorage.setItem("loopkleding",JSON.stringify(S))}catch(e){}};
 let startH=0,data=null,req=0;
@@ -231,12 +235,24 @@ function kit(w){
 const SKINS=[["Licht","#f6d3bc"],["Licht getint","#e8b48f"],["Getint","#c98e63"],["Bruin","#8d5a3b"],["Donker","#5a3825"]];
 const HAIRS=[["Blond","#e3bd5b"],["Bruin","#6b4226"],["Zwart","#1c1a1a"],["Rood","#b4502a"],["Grijs","#a7a9ac"]];
 const OUT="#1d2030";
-// Hoofd rond (100,50); kapsel volgt man, vrouw of neutraal; gezicht volgt het weer
-function head(sex,sk,hr,mood){
+// Hoofd rond (100,50); "look" bepaalt kapsel en extra's, "mood" het gezicht
+const LOOKS={man:[["m0","Kort haar"],["m1","Krullen"],["m2","Baard"],["m3","Bril"]],vrouw:[["v0","Paardenstaart"],["v1","Bob"],["v2","Knot"],["v3","Lange krullen"]]};
+const lookSets=()=>S.sex==="neutraal"?[["Avatars man",LOOKS.man],["Avatars vrouw",LOOKS.vrouw]]:[["",LOOKS[S.sex]]];
+const lookId=()=>lookSets().some(([,l])=>l.some(x=>x[0]===S.look))?S.look:(S.sex==="vrouw"?"v0":"m0");
+function head(look,sk,hr,mood){
   const h=`fill="${hr}" stroke="${OUT}" stroke-width="2" stroke-linejoin="round"`;
-  const back=sex==="vrouw"?`<path d="M80 36Q48 30 36 58Q30 80 42 94Q46 72 62 66Q72 60 82 56Z" ${h}/>`:
-    sex==="neutraal"?`<path d="M70 48Q66 14 100 16Q132 14 132 46L132 74Q120 86 112 72L86 72Q74 88 66 78Z" ${h}/>`:"";
-  const front=sex==="man"?`<path d="M74 48Q68 18 98 19Q112 8 120 22Q132 28 127 47Q118 32 104 35Q86 30 80 52Z" ${h}/>`:`<path d="M73 52Q68 18 102 19Q130 20 128 46Q116 31 102 32Q94 46 73 52Z" ${h}/>`;
+  const balls=(a,r)=>a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" ${h}/>`).join("");
+  const short=`<path d="M74 48Q68 18 98 19Q112 8 120 22Q132 28 127 47Q118 32 104 35Q86 30 80 52Z" ${h}/>`;
+  const fringe=`<path d="M73 52Q68 18 102 19Q130 20 128 46Q116 31 102 32Q94 46 73 52Z" ${h}/>`;
+  const back={v0:`<path d="M80 36Q48 30 40 58Q36 80 46 94Q48 72 62 66Q72 60 82 56Z" ${h}/>`,
+    v1:`<path d="M68 50Q64 14 100 16Q136 14 134 48L136 80Q122 88 114 74L86 74Q76 88 64 80Z" ${h}/>`,
+    v2:balls([[82,17]],14),
+    v3:balls([[72,44],[66,60],[68,77],[78,86],[128,44],[134,60],[132,77],[122,86]],12)}[look]||"";
+  const hair={m0:short,m1:balls([[78,37],[86,26],[98,21],[111,22],[122,31],[75,48]],10),m2:short,m3:short}[look]||fringe;
+  const beard=look==="m2"?`<path d="M75 56Q78 86 102 87Q126 86 128 56Q120 70 114 62Q102 57 90 62Q82 70 75 56Z" ${h}/>`:"";
+  const glasses=look==="m3"&&mood!=="hot"?`<g fill="none" stroke="${OUT}" stroke-width="2.4"><circle cx="92" cy="52" r="9"/><circle cx="113" cy="52" r="9"/><path d="M101 52h3M83 51l-8 3"/></g>`:"";
+  // zachte schaduw en glans voor wat diepte
+  const depth=`<path d="M75 52C76 70 88 80 102 80C114 80 122 72 126 62C118 72 108 75 100 73C86 71 78 63 75 52Z" fill="#000" opacity=".11"/><ellipse cx="90" cy="33" rx="10" ry="6" fill="#fff" opacity=".22"/>`;
   const ink=`fill="none" stroke="${OUT}" stroke-width="2.4" stroke-linecap="round"`;
   const eyes=mood==="hot"?`<path d="M84 49h16l-3 8h-10zM104 49h18l-4 8h-10zM99 50h6" fill="${OUT}" stroke="${OUT}" stroke-width="2"/>`:
     mood==="cold"?`<path d="M87 49l8 4-8 4M117 49l-8 4 8 4" ${ink}/>`:
@@ -245,7 +261,7 @@ function head(sex,sk,hr,mood){
     mood==="hot"?`<path d="M93 63h22q-3 10-11 10t-11-10z" fill="#7d2333" stroke="${OUT}" stroke-width="2"/><path d="M99 70q5-4 10 0v7q-5 5-10 0z" fill="#f4718a"/>`:
     mood==="rain"?`<path d="M94 69q10-7 20 0" ${ink}/>`:
     `<path d="M92 63q12 16 24 0z" fill="#fff" stroke="${OUT}" stroke-width="2.2" stroke-linejoin="round"/>`;
-  return{back,front:`<circle cx="74" cy="56" r="6" fill="${sk}" stroke="${OUT}" stroke-width="2"/><path d="M74 46C74 26 88 22 102 22S128 30 128 50C128 68 118 80 102 80S74 68 74 46Z" fill="${sk}" stroke="${OUT}" stroke-width="2"/>${front}${eyes}<path d="M121 55q9 6 0 9" fill="${sk}" stroke="${OUT}" stroke-width="2" stroke-linecap="round"/>${mouth}${mood==="cold"?'<circle cx="122" cy="61" r="4.5" fill="#e8505b"/>':""}<circle cx="86" cy="64" r="4" fill="#ff6b6b" opacity=".35"/>`};
+  return{back,front:`<circle cx="74" cy="56" r="6" fill="${sk}" stroke="${OUT}" stroke-width="2"/><path d="M74 46C74 26 88 22 102 22S128 30 128 50C128 68 118 80 102 80S74 68 74 46Z" fill="${sk}" stroke="${OUT}" stroke-width="2"/>${depth}${beard}${hair}${eyes}${glasses}<path d="M121 55q9 6 0 9" fill="${sk}" stroke="${OUT}" stroke-width="2" stroke-linecap="round"/>${mouth}${mood==="cold"?'<circle cx="122" cy="61" r="4.5" fill="#e8505b"/>':""}<circle cx="86" cy="64" r="4" fill="#ff6b6b" opacity=".35"/>`};
 }
 const QUIPS={cold:["Brrr! Mijn neus loopt harder dan ik.","Wie heeft de vriezer open laten staan?"],rain:["Gratis douche onderweg!","Ik ben niet nat, ik ben gestroomlijnd."],hot:["Ik smelt. Vertel mijn schoenen dat ik ze lief vond.","Is die lantaarnpaal schaduw genoeg?"],ok:["Perfect loopweer. Geen smoesjes meer!","Kijk mij gaan. Kijk dan!"]};
 // Ledemaat met verlopende dikte: [x,y,straal] per gewricht, afgekapt op fractie f
@@ -273,7 +289,7 @@ function avatar(k,mood){
   const arm=a=>limb(a,1,sk)+(top[1]?limb(a,top[1],top[0],1.8):"");
   const leg=a=>limb(a,1,sk)+limb([[a[1][0]+(a[2][0]-a[1][0])*.68,a[1][1]+(a[2][1]-a[1][1])*.68,8],a[2]],1,"#f7f7f7",.8)+limb(a,pants[1],pants[0],1.5);
   const shoe=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-11 -6Q0 -10 8 -1Q28 0 30 9Q30 13 24 13H-9Q-15 6 -11 -6Z" ${fill("#ff5a36")}/><path d="M-12 10H30Q28 17 22 17H-8Q-13 16 -12 10Z" ${fill("#fff")}/><path d="M2 0l6 5M8 -1l5 5" stroke="#fff" stroke-width="2"/></g>`;
-  const h=head(S.sex,sk,hr,mood);
+  const h=head(lookId(),sk,hr,mood);
   const torso=top[1]?`M107 101Q124 ${top[2]?98:112} 139 101Q156 108 152 130L${S.sex==="vrouw"?"136 176L142 226":"140 180L136 226"}Q116 236 92 226Q98 196 100 170L93 128Q92 106 107 101Z`
     :`M112 102Q124 124 136 102L145 108Q140 130 150 140L136 182L138 226Q116 236 92 226L100 172L96 138Q108 128 103 108Z`;
   let o=shade(arm(armB)+mitt(48,214)+leg(legB)+shoe(30,361,28))
@@ -297,10 +313,25 @@ function avatar(k,mood){
     ok:`<path d="M12 130h30M4 166h34M14 250h28" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>`}[mood];
   return`<svg viewBox="0 0 240 436" role="img" aria-label="Avatar met: ${names.join(", ")}"><ellipse cx="112" cy="420" rx="82" ry="8" fill="#000" opacity=".16"/><g class="bob">${o}${fx}</g></svg>`;
 }
-function heads(id,list,key,pick){
-  $(id).replaceChildren(...list.map(([label,c],i)=>{const h=head(S.sex,key==="skin"?c:SKINS[S.skin][1],key==="hair"?c:HAIRS[S.hair][1]),b=document.createElement("button");
-    b.type="button";b.className=S[key]===i?"on":"";b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",S[key]===i);b.title=label;
-    b.innerHTML=`<svg viewBox="40 6 104 92">${h.back}${h.front}</svg>`;b.onclick=()=>{pick(i);save();render()};return b}));
+const BG=["#ffd66b","#8fd3ff","#ffb3c7","#b9e88f","#c9b6ff"];
+function bust(look,sk,hr,bg,shirt){
+  const h=head(look,sk,hr,"ok");
+  return`<svg viewBox="40 0 120 120" aria-hidden="true"><circle cx="100" cy="60" r="60" fill="${bg}"/>${h.back}<path d="M90 70h22v24h-22z" fill="${sk}" stroke="${OUT}" stroke-width="2"/><path d="M58 108Q64 88 90 86Q101 100 112 86Q138 88 144 108Q126 120 101 120T58 108Z" fill="${shirt}" stroke="${OUT}" stroke-width="2"/>${h.front}</svg>`;
+}
+function pickButton(label,on,svg,pick){
+  const b=document.createElement("button");b.type="button";b.className=on?"on":"";b.title=label;b.setAttribute("aria-label",label);b.setAttribute("aria-pressed",on);
+  b.innerHTML=svg;b.onclick=()=>{pick();save();render()};return b;
+}
+function looks(){
+  const cur=lookId(),sk=SKINS[S.skin][1],hr=HAIRS[S.hair][1];
+  $("looks").replaceChildren(...lookSets().flatMap(([title,list])=>{
+    const row=document.createElement("div");row.className="heads";
+    row.append(...list.map(([id,label],i)=>pickButton(label,id===cur,bust(id,sk,hr,BG[i],"#3b30d9"),()=>{S.look=id})));
+    return title?[Object.assign(document.createElement("p"),{className:"sub",textContent:title}),row]:[row];
+  }));
+}
+function heads(id,list,key){
+  $(id).replaceChildren(...list.map(([label,c],i)=>pickButton(label,S[key]===i,bust(lookId(),key==="skin"?c:SKINS[S.skin][1],key==="hair"?c:HAIRS[S.hair][1],"#e6e9f2","#3b30d9"),()=>{S[key]=i})));
 }
 function chips(id,opts,cur,pick){
   $(id).replaceChildren(...opts.map(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;const on=cur(v);b.className=on?"on":"";b.setAttribute("aria-pressed",on);b.onclick=()=>{pick(v);save();render()};return b}));
@@ -330,7 +361,7 @@ function render(){
   chips("start",STARTS.map(([l,h])=>[h,l]),v=>v===startH,v=>{startH=v});
   chips("types",Object.entries(TYPES).map(([k,x])=>[k,x[0]]),v=>v===S.type,v=>{S.type=v});
   chips("sex",[["man","Man"],["vrouw","Vrouw"],["neutraal","Neutraal"]],v=>v===S.sex,v=>{S.sex=v});
-  heads("skins",SKINS,"skin",i=>{S.skin=i});heads("hairs",HAIRS,"hair",i=>{S.hair=i});
+  looks();heads("skins",SKINS,"skin");heads("hairs",HAIRS,"hair");
   chips("legs",[["kort","Liever kort"],["auto","Automatisch"],["lang","Liever lang"]],v=>v===S.legs,v=>{S.legs=v});
   chips("hands",[["normaal","Normaal"],["koud","Snel koude handen"]],v=>v===S.hands,v=>{S.hands=v});
   chips("own",ITEMS.map(x=>[x,x]),v=>!S.off.includes(v),v=>{S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]});
