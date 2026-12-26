@@ -5,90 +5,135 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Loopkleding</title>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f3eee2;--ink:#14213d;--red:#8c2332;--line:#c9bfa8;--card:#fbf8f0}
+/* bg, kaart, tekst, subtekst, accent, tekst-op-accent, rand */
+:root,[data-sky=cloud]{color-scheme:light;--bg:#e9edf2;--card:#fff;--ink:#14171f;--mute:#4b5263;--acc:#3b30d9;--on:#fff;--line:#c3c9d6}
+[data-sky=sun]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#000;--mute:#1a1a1a;--acc:#000;--on:#ffe600;--line:#000}
+[data-sky=dusk]{color-scheme:dark;--bg:#251b3a;--card:#35274f;--ink:#fff4ec;--mute:#d9c6e4;--acc:#ff9466;--on:#1d1029;--line:#5b477d}
+[data-sky=night]{color-scheme:dark;--bg:#0b0e14;--card:#161b25;--ink:#eef2f8;--mute:#a9b3c6;--acc:#c6f432;--on:#10140a;--line:#2c3444}
 *{box-sizing:border-box;margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.45 "Libre Caslon Text",Georgia,serif;padding:env(safe-area-inset-top) 16px 48px}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 "DM Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) 14px 110px;transition:background .4s,color .4s}
 main{max-width:980px;margin:auto}
-header{text-align:center;border-bottom:4px double var(--ink);padding:18px 0 10px}
-h1{font:400 44px/1 "Libre Caslon Display",Georgia,serif}
-header p{font-style:italic;color:var(--red)}
-h2{font:400 26px/1.2 "Libre Caslon Display",Georgia,serif;border-bottom:1px solid var(--ink);padding-bottom:4px;margin-bottom:10px}
-section{margin-top:24px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}.grid>div{min-width:0}
-@media(min-width:800px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 2px 4px}
+h1,h2,.big,.hours strong,li b{font-family:"Space Grotesk",system-ui,sans-serif}
+h1{font-size:28px;letter-spacing:-.03em}
+header p{font-size:13px;font-weight:600;background:var(--acc);color:var(--on);border-radius:99px;padding:5px 12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-bottom:8px}
+section{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+a{color:inherit}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}.grid>div{min-width:0}
+@media(min-width:800px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 button,input{font:inherit;color:inherit}
-button{background:var(--card);border:1px solid var(--ink);padding:10px 8px;cursor:pointer;min-height:44px}
-button.on{background:var(--ink);color:var(--paper)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button{background:transparent;border:1.5px solid var(--line);border-radius:99px;padding:8px 12px;cursor:pointer;min-height:44px;font-weight:600}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:focus-visible,input:focus-visible,#dial:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:6px}.row>button{flex:1}
-input[type=range]{width:100%;accent-color:var(--red);height:44px}
-input[type=search]{flex:1;min-width:0;border:1px solid var(--ink);background:var(--card);padding:10px}
-.big{font:400 40px/1 "Libre Caslon Display",Georgia,serif}
-small{font-size:13px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+input[type=search]{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:99px;background:var(--card);padding:10px 16px}
+::placeholder{color:var(--mute)}
+.big{font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1}
+small{font-size:13px;color:var(--mute)}
 .temp{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-.temp .big{font-size:72px}
-ol{list-style:none;padding:0}
-li{display:flex;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
-li b{display:block;font-size:18px}
-li span.k{flex:0 0 82px;color:var(--red);font-style:italic;font-size:14px;padding-top:2px}
-.warn{border:2px solid var(--red);padding:8px 12px;margin-top:8px;background:var(--card)}
-.hours{display:flex;overflow-x:auto;border-block:1px solid var(--ink)}
-.hours div{flex:0 0 62px;text-align:center;padding:8px 2px;border-right:1px solid var(--line);font-size:13px}
-.hours div.run{background:var(--ink);color:var(--paper)}
-.hours strong{display:block;font-size:19px}
+.temp .big{font-size:76px}
+#calc{font-size:14px;color:var(--mute);margin-bottom:10px}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+li{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px;font-size:12px;line-height:1.3;color:var(--mute);overflow-wrap:anywhere}
+li b{display:block;font-size:16px;line-height:1.15;color:var(--ink);margin:2px 0 4px}
+li span.k{display:block;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.warn{border:2px solid var(--acc);border-radius:14px;padding:8px 12px;margin-bottom:8px}
+.hours{display:flex;gap:6px;overflow-x:auto}
+.hours div{flex:0 0 66px;text-align:center;padding:10px 2px;border:1px solid var(--line);border-radius:18px;font-size:12px}
+.hours div.run{background:var(--acc);color:var(--on)}
+.hours strong{display:block;font-size:21px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 28px));display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;box-shadow:0 8px 30px #0003}
+nav button{flex:1;border:0}
+.dialwrap{display:flex;gap:18px;align-items:center}
+#dial{flex:0 0 128px;height:128px;border-radius:50%;background:var(--bg);border:10px solid var(--acc);position:relative;touch-action:none;cursor:grab;transition:transform .2s}
+#dial i{position:absolute;left:calc(50% - 5px);top:6px;width:10px;height:34px;background:var(--ink);border-radius:9px}
+#levels{flex:1;display:grid;gap:4px}
+[data-sky=sun] section,[data-sky=sun] li,[data-sky=sun] button,[data-sky=sun] nav{border:2px solid #000}
+[data-sky=sun] body{font-weight:600}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Loopkleding</h1><p>Wat trek je vandaag aan?</p></header>
-<div class="grid">
-<div>
-<section><h2>Ik ben</h2><div class="row" id="types"></div><small id="bonusTxt"></small></section>
-<section><h2>Ik loop</h2>
-<div><span class="big" id="minTxt"></span> <span id="kmTxt"></span></div>
-<input type="range" id="min" min="15" max="180" step="5" aria-label="Looptijd in minuten">
-</section>
-<section><h2>Ik vertrek</h2><div class="row" id="start"></div></section>
-<section><h2>Waar</h2>
+<header><h1>Loopkleding</h1><p id="skyTxt"></p></header>
+<div id="tabRun">
+<p id="status" role="status"></p>
+<section id="setup"><h2>Waar loop je?</h2>
 <div class="row"><button id="gps">Gebruik mijn locatie</button></div>
-<form id="search" class="row" style="margin-top:6px"><input type="search" id="place" placeholder="Of typ een plaats" aria-label="Plaats"><button style="flex:0 0 auto">Zoek</button></form>
-<p id="status" role="status" style="margin-top:8px"></p>
+<form class="row search" style="margin-top:6px"><input type="search" placeholder="Of typ een plaats" aria-label="Plaats"><button style="flex:0 0 auto">Zoek</button></form>
 </section>
+<div class="grid">
+<div id="advice" hidden>
+<section><h2>Trek dit aan</h2><p id="calc"></p><div id="warns"></div><ol id="kit"></ol></section>
 </div>
+<div>
+<section><h2>Afstand</h2><div><span class="big" id="kmTxt"></span> <span id="minTxt"></span></div>
+<input type="range" id="km" min="2" max="35" step="0.5" aria-label="Afstand in kilometers"></section>
+<section><h2>Intensiteit</h2>
+<div class="dialwrap"><div id="dial" role="slider" tabindex="0" aria-label="Intensiteit" aria-valuemin="0" aria-valuemax="3"><i></i></div><div id="levels"></div></div></section>
+<section><h2>Ik vertrek</h2><div class="row" id="start"></div></section>
 <div id="result" hidden>
-<section><h2>Het weer op je run</h2>
-<div class="temp"><span class="big" id="feel"></span><span id="weather"></span></div>
-<p id="calc"></p><div id="warns"></div></section>
-<section><h2>Jouw set</h2><ol id="kit"></ol></section>
+<section><h2>Het weer op je run</h2><div class="temp"><span class="big" id="feel"></span><span id="weather"></span></div></section>
 <section><h2>Vooruit</h2><div class="hours" id="hours"></div><p><small id="radius"></small></p></section>
 <section><h2>Na je run: hoe zat het?</h2><div class="row"><button data-f="-1">Te koud</button><button data-f="0">Goed</button><button data-f="1">Te warm</button></div><p id="fbTxt" role="status"></p></section>
+<p><button id="change">Andere locatie</button></p>
 </div>
 </div>
+</div>
+</div>
+<div id="tabProfile" hidden>
+<section><h2>Ik ben</h2><div class="row" id="types"></div><small id="bonusTxt"></small></section>
+<section><h2>Geslacht</h2><div class="row" id="sex"></div></section>
+<section><h2>Gemiddeld tempo</h2><div><span class="big" id="paceTxt"></span></div><input type="range" id="pace" min="210" max="540" step="5" aria-label="Tempo per kilometer"></section>
+<section><h2>Standaard afstand</h2><div><span class="big" id="defTxt"></span></div><input type="range" id="def" min="2" max="35" step="0.5" aria-label="Standaard afstand"></section>
+<section><h2>Standaard locatie</h2><p id="homeTxt"></p>
+<form class="row search" data-home="1"><input type="search" placeholder="Plaats" aria-label="Standaard plaats"><button style="flex:0 0 auto">Bewaar</button></form>
+<div class="row" style="margin-top:6px"><button id="homeNow">Gebruik huidige</button><button id="homeClear">Wis (volg GPS)</button></div></section>
+<section><h2>Kleuren</h2><div class="chips" id="theme"></div></section>
+<section><h2>Bewaren</h2><p><small>Je profiel staat op dit toestel. Wis je websitedata, dan haal je het terug met je herstellink. Bewaar die als bladwijzer of in Notities. De link bevat je standaardlocatie, dus deel hem niet.</small></p>
+<div class="row" style="margin-top:8px"><button id="backup">Kopieer herstellink</button></div><p id="backupTxt" role="status"></p><input type="search" id="backupUrl" aria-label="Herstellink" readonly hidden style="width:100%"></section>
+<section><h2>Mijn kleding</h2><p><small>Benen</small></p><div class="row" id="legs"></div><p><small>Handen</small></p><div class="row" id="hands"></div>
+<p><small>Tik uit wat je nooit draagt of niet hebt.</small></p><div class="chips" id="own"></div></section>
+</div>
+<nav><button data-tab="Run">Run</button><button data-tab="Profile">Profiel</button></nav>
 <p style="margin-top:28px"><small>Weer: <a href="https://open-meteo.com/">Open-Meteo</a>. De bonus komt uit een praktijkregel (5,5 tot 11 °C), niet uit een studie. Kledinggrenzen zijn een startpunt; stel ze bij met de knoppen na je run.</small></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const TYPES={koud:["Koukleum",5.5],gem:["Doorsnee",8],warm:["Snel te warm",11]};
 const STARTS=[["Nu",0],["Over 1 u",1],["Over 3 u",3],["Over 12 u",12]];
-const load=()=>{try{return JSON.parse(localStorage.getItem("loopkleding"))||{}}catch(e){return{}}};
-const S=Object.assign({type:"gem",min:45,adj:{},loc:null},load());
+const LEVELS=[["Herstel",-1.5,1.12],["Duurloop",0,1],["Tempo",1.5,.9],["Interval",3,.85]];
+const ITEMS=["Thermoshirt","Singlet","Windjack","Regenjack","Muts","Hoofdband","Pet","Handschoenen","Buff"];
+const KEYS=["type","def","pace","sex","legs","hands","off","home","adj","theme"];
+// Eerst de lokale opslag; is die leeg (gewist), dan de herstellink
+const load=()=>{
+  try{const x=JSON.parse(localStorage.getItem("loopkleding"));if(x)return x}catch(e){}
+  try{const x=JSON.parse(decodeURIComponent(location.hash.split("#p=")[1]));return Object.fromEntries(KEYS.filter(k=>k in x).map(k=>[k,x[k]]))}catch(e){return{}}
+};
+const S=Object.assign({type:"gem",km:8,def:8,theme:"auto",pace:360,level:1,sex:"man",legs:"auto",hands:"normaal",off:[],home:null,adj:{},loc:null},load());
+S.km=S.def;S.level=1;if(S.home)S.loc=S.home;
 const save=()=>{try{localStorage.setItem("loopkleding",JSON.stringify(S))}catch(e){}};
 let startH=0,data=null,req=0;
 const nl=n=>(Math.round(n*10)/10).toString().replace(".",",");
 const deg=n=>Math.round(n)+"°";
 const bonus=()=>TYPES[S.type][1]+(S.adj[S.type]||0);
-const km=()=>S.min/6;
-const radiusKm=()=>Math.max(2,km()/2.5);
+const pace=()=>S.pace*LEVELS[S.level][2];
+const mins=()=>Math.round(S.km*pace()/60);
+const clockTxt=sec=>{sec=Math.round(sec);return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0")};
+const radiusKm=()=>Math.max(2,S.km/2.5);
 
 // Gevoelstemperatuur (JAG/TI, zoals het KNMI): geldt tot 10 °C
 function windchill(t,v){return t<=10&&v>4.8?13.12+.6215*t-11.37*v**.16+.3965*t*v**.16:t}
 
 function points(){
   const {lat,lon}=S.loc,p=[[lat,lon]];
-  const n=S.min>=120?8:S.min>=60?4:0;
+  const n=mins()>=120?8:mins()>=60?4:0;
   for(let i=0;i<n;i++){const a=2*Math.PI*i/n,r=radiusKm()/111;
     p.push([lat+r*Math.cos(a),lon+r*Math.sin(a)/Math.cos(lat*Math.PI/180)])}
   return p;
@@ -98,69 +143,103 @@ async function fetchWeather(){
   const mine=++req,p=points();
   $("status").textContent="Weer ophalen…";
   const url="https://api.open-meteo.com/v1/forecast?latitude="+p.map(x=>x[0].toFixed(4))+"&longitude="+p.map(x=>x[1].toFixed(4))+
-   "&hourly=temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,precipitation_probability,weather_code,is_day&forecast_days=3&timeformat=unixtime&timezone=auto";
+   "&hourly=cloud_cover,temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation,precipitation_probability,weather_code,is_day&forecast_days=3&timeformat=unixtime&timezone=auto";
   try{
     const r=await fetch(url);if(!r.ok)throw 0;
     const j=await r.json();if(mine!==req)return;
     data=[].concat(j);
     $("status").textContent="Locatie: "+S.loc.name;
     render();
-  }catch(e){if(mine===req){data=null;$("result").hidden=true;$("status").textContent="Het weer ophalen lukte niet. Controleer je verbinding en probeer opnieuw.";}}
+  }catch(e){if(mine===req){data=null;$("result").hidden=true;$("advice").hidden=true;$("setup").hidden=false;$("status").textContent=BLOCKED||"Het weer ophalen lukte niet. Controleer je verbinding en probeer opnieuw.";}}
 }
 // Ongunstigste waarde over alle punten voor uur i
 function hour(i){
-  const a=data.map(d=>{const h=d.hourly;return{t:h.temperature_2m[i],v:h.wind_speed_10m[i],g:h.wind_gusts_10m[i],mm:h.precipitation[i],pp:h.precipitation_probability[i]||0,code:h.weather_code[i],day:h.is_day[i]}});
+  const a=data.map(d=>{const h=d.hourly;return{t:h.temperature_2m[i],v:h.wind_speed_10m[i],g:h.wind_gusts_10m[i],mm:h.precipitation[i],pp:h.precipitation_probability[i]||0,code:h.weather_code[i],day:h.is_day[i],cl:h.cloud_cover[i]}});
   const max=k=>Math.max(...a.map(x=>x[k]));
   return{time:data[0].hourly.time[i],t:Math.min(...a.map(x=>x.t)),tmax:max("t"),feel:Math.min(...a.map(x=>windchill(x.t,x.v))),v:max("v"),g:max("g"),mm:max("mm"),pp:max("pp"),code:max("code"),day:Math.min(...a.map(x=>x.day))};
 }
 const rainPenalty=mm=>mm>=2?5:mm>=.2?2:0;
 
 function kit(w){
-  const d=w.feel+bonus()-rainPenalty(w.mm), acc=w.feel+(bonus()-8);
+  const heat=LEVELS[S.level][1];
+  const d=w.feel+bonus()+heat-rainPenalty(w.mm), acc=w.feel+(bonus()-8)+heat/2;
+  const has=x=>!S.off.includes(x);
   const k=[],add=(cat,name,why)=>k.push([cat,name,why]);
   const wet=w.mm>=.2, windy=w.v>=25;
-  if(d<11)add("Onderlaag","Thermoshirt met lange mouwen","Houdt warmte vast en voert zweet af.");
-  if(d>=23)add("Bovenlijf","Singlet","Zoveel mogelijk warmte kwijt.");
+  if(S.sex==="vrouw")add("Basis","Sportbeha","Goede steun, sneldrogend.");
+  if(d<11&&has("Thermoshirt")){
+    add("Onderlaag","Thermoshirt met lange mouwen","Houdt warmte vast en voert zweet af.");
+    if(d>=6)add("Tweede laag","Shirt met lange mouw","Over je thermoshirt voor extra warmte.");
+    else add("Tweede laag","Hardlooptrui","Dikkere laag tegen de kou.");
+  }else if(d<11){add("Bovenlijf","Shirt met lange mouw","Eerste laag.");add("Tweede laag","Hardlooptrui","Extra warmte.");}
+  else if(d>=23&&has("Singlet"))add("Bovenlijf","Singlet","Zoveel mogelijk warmte kwijt.");
   else if(d>=18)add("Bovenlijf","Shirt met korte mouw","Warm genoeg zodra je loopt.");
-  else if(d>=11)add("Bovenlijf","Shirt met lange mouw","Frisse armen, zonder dikke laag.");
-  else if(d>=6)add("Tweede laag","Shirt met lange mouw","Over je thermoshirt voor extra warmte.");
-  else add("Tweede laag","Hardlooptrui","Dikkere laag tegen de kou.");
-  if(wet&&w.mm>=2&&d<18)add("Buitenlaag","Regenjack, ademend","Stevige regen koelt snel af.");
-  else if(d<2||(d<18&&(windy||wet)))add("Buitenlaag","Windjack"+(wet?", waterafstotend":""),wet?"Houdt motregen en wind tegen.":windy?"Het waait flink; dit houdt je warmte binnen.":"Extra schil bij deze kou.");
-  if(d>=15)add("Benen","Korte broek","Je benen maken zelf veel warmte.");
-  else if(d>=11)add("Benen","Driekwart tight","Knieën bedekt, kuiten vrij.");
-  else if(d>=2)add("Benen","Lange tight","Houdt je spieren warm.");
+  else add("Bovenlijf","Shirt met lange mouw","Frisse armen, zonder dikke laag.");
+  if(w.mm>=2&&d<18&&has("Regenjack"))add("Buitenlaag","Regenjack, ademend","Stevige regen koelt snel af.");
+  else if((d<2||(d<18&&(windy||wet)))&&has("Windjack"))add("Buitenlaag","Windjack"+(wet?", waterafstotend":""),wet?"Houdt motregen en wind tegen.":windy?"Het waait flink; dit houdt je warmte binnen.":"Extra schil bij deze kou.");
+  const l=d+(S.legs==="kort"?4:S.legs==="lang"?-4:0);
+  if(l>=15)add("Benen","Korte broek","Je benen maken zelf veel warmte.");
+  else if(l>=11)add("Benen","Driekwart tight","Knieën bedekt, kuiten vrij.");
+  else if(l>=2)add("Benen","Lange tight","Houdt je spieren warm.");
   else add("Benen","Thermotight","Gevoerd tegen echte kou.");
-  if(acc<3)add("Hoofd","Muts","Beschermt hoofd en oren.");
-  else if(acc<8)add("Hoofd","Hoofdband","Warme oren, hoofd kan luchten.");
-  if(wet||(d>=18&&w.day))add("Hoofd","Pet",wet?"Houdt regen uit je ogen.":"Schaduw voor je gezicht.");
-  if(acc<-2)add("Hals","Buff","Voor hals en kin.");
-  if(acc<7)add("Handen",acc<0?"Warme handschoenen":"Dunne handschoenen","Handen koelen als eerste af.");
+  if(acc<3&&has("Muts"))add("Hoofd","Muts","Beschermt hoofd en oren.");
+  else if(acc<8&&has("Hoofdband"))add("Hoofd","Hoofdband","Warme oren, hoofd kan luchten.");
+  if((wet||(d>=18&&w.day))&&has("Pet"))add("Hoofd","Pet",wet?"Houdt regen uit je ogen.":"Schaduw voor je gezicht.");
+  if(acc<-2&&has("Buff"))add("Hals","Buff","Voor hals en kin.");
+  const h=acc-(S.hands==="koud"?4:0);
+  if(h<7&&has("Handschoenen"))add("Handen",h<0?"Warme handschoenen":"Dunne handschoenen","Handen koelen als eerste af.");
   add("Voeten",w.t<5||wet?"Iets warmere sokken":"Dunne hardloopsokken",wet?"Blijven ook nat comfortabel.":"Voorkomt blaren.");
   if(!w.day)add("Zichtbaar","Lampje en reflectie","Het is (deels) donker tijdens je run.");
-  if(S.min>75||d>=25)add("Mee","Water"+(S.min>90?" en iets te eten":""),"Voor een lange of warme run.");
-  return{d,k};
+  if(mins()>75||d>=25)add("Mee","Water"+(mins()>90?" en iets te eten":""),"Voor een lange of warme run.");
+  return{d,k,heat};
 }
 
+function chips(id,opts,cur,pick){
+  $(id).replaceChildren(...opts.map(([v,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;const on=cur(v);b.className=on?"on":"";b.setAttribute("aria-pressed",on);b.onclick=()=>{pick(v);save();render()};return b}));
+}
+function setLevel(i){const n=Math.max(0,Math.min(3,i));if(n===S.level)return;S.level=n;render();fetchWeather()}
+const SKY={sun:["Zon","☀️ Zonnig","#ffffff"],cloud:["Bewolkt","☁️ Bewolkt","#e9edf2"],dusk:["Schemer","🌇 Schemer","#251b3a"],night:["Nacht","🌙 Nacht","#0b0e14"]};
+// Helderheid van dit moment op de locatie; zonder weerdata op de klok
+function skyNow(){
+  if(S.theme!=="auto")return S.theme;
+  if(data){const h=data[0].hourly,i=h.time.findIndex(t=>t+3600>Date.now()/1000);
+    if(i>=0){const d=h.is_day;
+      if(i>0&&d[i]!==d[i-1]||d[i+1]!==undefined&&d[i]!==d[i+1])return"dusk";
+      return!d[i]?"night":h.cloud_cover[i]<50?"sun":"cloud"}}
+  const u=new Date().getHours();return u<7||u>=19?"night":u<9||u>=17?"dusk":"cloud";
+}
+function paint(){const k=skyNow();document.documentElement.dataset.sky=k;$("skyTxt").textContent=SKY[k][1];document.querySelector("meta[name=theme-color]").content=SKY[k][2]}
+setInterval(paint,60000);
 function render(){
-  $("min").value=S.min;
-  $("minTxt").textContent=S.min+" min";
-  $("kmTxt").textContent="≈ "+nl(km())+" km bij 6 min per km";
+  chips("theme",[["auto","Automatisch"],...Object.entries(SKY).map(([k,x])=>[k,x[0]])],v=>v===S.theme,v=>{S.theme=v});
+  paint();
+  $("km").value=S.km;$("kmTxt").textContent=nl(S.km)+" km";
+  $("minTxt").textContent="≈ "+mins()+" min ("+clockTxt(pace())+" per km)";
+  $("dial").style.transform="rotate("+(-105+S.level*70)+"deg)";
+  $("dial").setAttribute("aria-valuenow",S.level);$("dial").setAttribute("aria-valuetext",LEVELS[S.level][0]);
+  chips("levels",LEVELS.map((x,i)=>[i,x[0]]),v=>v===S.level,v=>setLevel(v));
+  chips("start",STARTS.map(([l,h])=>[h,l]),v=>v===startH,v=>{startH=v});
+  chips("types",Object.entries(TYPES).map(([k,x])=>[k,x[0]]),v=>v===S.type,v=>{S.type=v});
+  chips("sex",[["man","Man"],["vrouw","Vrouw"]],v=>v===S.sex,v=>{S.sex=v});
+  chips("legs",[["kort","Liever kort"],["auto","Automatisch"],["lang","Liever lang"]],v=>v===S.legs,v=>{S.legs=v});
+  chips("hands",[["normaal","Normaal"],["koud","Snel koude handen"]],v=>v===S.hands,v=>{S.hands=v});
+  chips("own",ITEMS.map(x=>[x,x]),v=>!S.off.includes(v),v=>{S.off=S.off.includes(v)?S.off.filter(x=>x!==v):[...S.off,v]});
   $("bonusTxt").textContent="Je kleedt je alsof het "+nl(bonus())+" °C warmer is.";
-  [...$("types").children].forEach(b=>b.classList.toggle("on",b.dataset.k===S.type));
-  [...$("start").children].forEach(b=>b.classList.toggle("on",+b.dataset.h===startH));
+  $("pace").value=S.pace;$("paceTxt").textContent=clockTxt(S.pace)+" min/km";
+  $("def").value=S.def;$("defTxt").textContent=nl(S.def)+" km";
+  $("homeTxt").textContent=S.home?S.home.name:"Geen: de app volgt je GPS.";
   if(!data)return;
   const now=Date.now()/1000,times=data[0].hourly.time;
   let first=times.findIndex(t=>t+3600>now);if(first<0)return fetchWeather();
-  const from=now+startH*3600,to=from+S.min*60;
+  const from=now+startH*3600,to=from+mins()*60;
   const all=times.map((_,i)=>i).slice(first,first+18).map(hour);
   const run=all.filter(h=>h.time<to&&h.time+3600>from);
   const min=k=>Math.min(...run.map(h=>h[k])),max=k=>Math.max(...run.map(h=>h[k]));
   const w={feel:min("feel"),t:min("t"),tmax:max("tmax"),v:max("v"),g:max("g"),mm:max("mm"),pp:max("pp"),code:max("code"),day:min("day")};
-  const {d,k}=kit(w),pen=rainPenalty(w.mm);
+  const {d,k,heat}=kit(w),pen=rainPenalty(w.mm);
   $("feel").textContent=deg(w.feel);
   $("weather").textContent="gevoel · lucht "+deg(w.t)+(Math.round(w.tmax)>Math.round(w.t)?" tot "+deg(w.tmax):"")+" · wind "+Math.round(w.v)+" km/u · regenkans "+w.pp+"%";
-  $("calc").textContent="Gevoel "+deg(w.feel)+" + jouw "+nl(bonus())+"°"+(pen?" − "+pen+"° voor regen":"")+" = kleden voor "+deg(d)+".";
+  $("calc").textContent="Gevoel "+deg(w.feel)+" + jouw "+nl(bonus())+"°"+(heat?(heat>0?" + ":" − ")+nl(Math.abs(heat))+"° voor "+LEVELS[S.level][0].toLowerCase():"")+(pen?" − "+pen+"° voor regen":"")+" = kleden voor "+deg(d)+".";
   const warns=[];
   if(w.code>=95)warns.push("Onweer verwacht: stel je run uit.");
   if(w.t<=1)warns.push("Kans op gladheid. Kijk uit op bruggen en in de schaduw.");
@@ -174,39 +253,62 @@ function render(){
     const clock=new Date(h.time*1000).toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",timeZone:tz});
     el.innerHTML=`${clock}<strong>${deg(h.feel)}</strong>${h.mm>=.2?nl(h.mm)+" mm":"droog"}<br>${Math.round(h.v)} km/u`;return el}));
   $("radius").textContent=data.length>1?"Ongunstigste weer uit "+data.length+" punten, tot "+nl(radiusKm())+" km om je heen.":"Weer op je startpunt.";
-  $("result").hidden=false;
+  $("result").hidden=false;$("advice").hidden=false;$("setup").hidden=true;
 }
 
-Object.entries(TYPES).forEach(([key,[label]])=>{const b=document.createElement("button");b.textContent=label;b.dataset.k=key;b.onclick=()=>{S.type=key;save();$("fbTxt").textContent="";render()};$("types").append(b)});
-STARTS.forEach(([label,h])=>{const b=document.createElement("button");b.textContent=label;b.dataset.h=h;b.onclick=()=>{startH=h;render()};$("start").append(b)});
-$("min").oninput=e=>{S.min=+e.target.value;save();render()};
-$("min").onchange=fetchWeather; // andere afstand kan een grotere straal betekenen
+$("km").oninput=e=>{S.km=+e.target.value;render()};
+$("km").onchange=fetchWeather; // andere afstand kan een grotere straal betekenen
+$("pace").oninput=e=>{S.pace=+e.target.value;save();render()};
+$("def").oninput=e=>{S.def=S.km=+e.target.value;save();render()};
+$("pace").onchange=$("def").onchange=fetchWeather;
+const dial=$("dial");
+const turn=e=>{const r=dial.getBoundingClientRect();const a=Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;setLevel(Math.round((a+105)/70))};
+dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);turn(e)};
+dial.onpointermove=e=>{if(dial.hasPointerCapture(e.pointerId))turn(e)};
+dial.onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();setLevel(S.level+d)}};
+function tab(n){["Run","Profile"].forEach(t=>$("tab"+t).hidden=t!==n);document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===n));scrollTo(0,0)}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$("backup").onclick=async()=>{
+  const url=location.href.split("#")[0]+"#p="+encodeURIComponent(JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,S[k]]))));
+  history.replaceState(null,"",url);$("backupUrl").value=url;$("backupUrl").hidden=false;
+  try{await navigator.clipboard.writeText(url);$("backupTxt").textContent="Gekopieerd. Maak na wijzigingen een nieuwe."}
+  catch(e){$("backupUrl").select();$("backupTxt").textContent="Kopieer de link hieronder."}
+};
+$("change").onclick=()=>{$("setup").hidden=false;scrollTo(0,0)};
+$("homeNow").onclick=()=>{if(S.loc){S.home=S.loc.name==="waar je nu bent"?{...S.loc,name:"Vaste plek ("+nl(S.loc.lat)+" / "+nl(S.loc.lon)+")"}:S.loc;save();render()}else $("homeTxt").textContent="Kies eerst een locatie op het tabblad Run."};
+$("homeClear").onclick=()=>{S.home=null;save();render();locate()};
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{
   const step=+b.dataset.f,cur=S.adj[S.type]||0;
   S.adj[S.type]=Math.max(-4,Math.min(4,cur+step));save();render();
   $("fbTxt").textContent=step?"Onthouden. Je bonus is nu "+nl(bonus())+" °C.":"Mooi, je bonus blijft "+nl(bonus())+" °C.";
 });
+// Binnen Claude zijn GPS en externe aanvragen geblokkeerd
+const BLOCKED=/claude|anthropic/.test(location.hostname)?"Binnen Claude werken locatie en weer niet. Zet het bestand index.html online en open die link in Safari.":location.protocol==="file:"?"Open de app via een https-link; als los bestand werkt de locatie niet.":"";
 function locate(){
+  if(BLOCKED){$("status").textContent=BLOCKED;return}
   if(!navigator.geolocation){$("status").textContent="Je browser geeft geen locatie. Typ een plaats.";return}
   $("status").textContent="Locatie zoeken…";
   navigator.geolocation.getCurrentPosition(
     p=>{S.loc={lat:p.coords.latitude,lon:p.coords.longitude,name:"waar je nu bent"};save();fetchWeather()},
-    ()=>{$("status").textContent="Geen toegang tot je locatie. Typ een plaats of zet locatie aan."},
+    e=>{$("status").textContent=e.code===1?"Locatie is geweigerd. iPhone: Instellingen → Privacy en beveiliging → Locatievoorzieningen → Safari-websites → ‘Bij gebruik’. Of typ een plaats.":"Je locatie is nu niet te bepalen. Probeer opnieuw of typ een plaats."},
     {timeout:10000,maximumAge:600000});
 }
 $("gps").onclick=locate;
-$("search").onsubmit=async e=>{
-  e.preventDefault();const q=$("place").value.trim();if(!q)return;
+document.querySelectorAll(".search").forEach(f=>f.onsubmit=async e=>{
+  e.preventDefault();const q=f.querySelector("input").value.trim();if(!q)return;
+  const out=f.dataset.home?$("homeTxt"):$("status");
+  if(BLOCKED){out.textContent=BLOCKED;return}
   try{
     const j=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name="+encodeURIComponent(q))).json();
     const r=j.results&&j.results[0];
-    if(!r){$("status").textContent="Plaats niet gevonden.";return}
-    S.loc={lat:r.latitude,lon:r.longitude,name:r.name+", "+r.country};save();fetchWeather();
-  }catch(err){$("status").textContent="Zoeken lukte niet. Probeer opnieuw."}
-};
+    if(!r){out.textContent="Plaats niet gevonden.";return}
+    S.loc={lat:r.latitude,lon:r.longitude,name:r.name+", "+r.country};if(f.dataset.home)S.home=S.loc;save();render();fetchWeather();
+  }catch(err){out.textContent="Zoeken lukte niet. Controleer je verbinding en probeer opnieuw."}
+});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fetchWeather()});
-render();
-if(S.loc&&S.loc.name!=="waar je nu bent")fetchWeather();else locate();
+save();tab("Run");render();
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
+if(S.home)fetchWeather();else locate();
 </script>
 </body>
 </html>
